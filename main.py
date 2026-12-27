@@ -174,20 +174,22 @@ async def chat_completions(
     errors = []
     started = time.perf_counter()
 
-    for provider in providers:
-                if x_tomato_chaos == f"fail-provider={provider}":
-            errors.append(f"{provider}: Chaos failure injected")
-            continue
-        try:
-            if provider == "openai":
-                result = await call_openai(messages, body)
-            else:
-                result = await call_anthropic(messages, body)
+            for provider in providers:
+              if x_tomato_chaos == f"fail-provider={provider}":
+                errors.append(f"{provider}: Chaos failure injected")
+                continue
+                
 
-            response = openai_compatible_response(result, request_id, requested_model)
-            response["_tomato"]["team_id"] = team_id
-            response["_tomato"]["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
-            return JSONResponse(response)
+            try:
+                if provider == "openai":
+                    result = await call_openai(messages, body)
+                else:
+                    result = await call_anthropic(messages, body)
+
+                response = openai_compatible_response(result, request_id, requested_model)
+                response["_tomato"]["team_id"] = team_id
+                response["_tomato"]["latency_ms"] = round((time.perf_counter() - started) * 1000, 2)
+                return JSONResponse(response)
         except HTTPException:
             raise
         except Exception as exc:
