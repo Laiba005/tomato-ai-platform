@@ -174,8 +174,8 @@ async def chat_completions(
     errors = []
     started = time.perf_counter()
 
-            for provider in providers:
-              if x_tomato_chaos == f"fail-provider={provider}":
+        for provider in providers:
+            if x_tomato_chaos == f"fail-provider={provider}":
                 errors.append(f"{provider}: Chaos failure injected")
                 continue
                 
